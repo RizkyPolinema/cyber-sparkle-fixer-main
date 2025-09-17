@@ -54,14 +54,14 @@ const Certificates = () => {
     setSyncing(true);
     try {
       const { data, error } = await supabase.functions.invoke('sync-certificates');
-      
+
       if (error) throw error;
-      
+
       toast({
         title: "Success",
         description: data.message || "Certificates synced successfully",
       });
-      
+
       // Refresh certificates list
       await fetchCertificates();
     } catch (error) {
@@ -124,10 +124,10 @@ const Certificates = () => {
     if (cert.description && cert.description.length > 50) {
       return cert.description;
     }
-    
+
     // Generate enhanced description based on issuer, title and category
     const baseDescription = cert.description || '';
-    
+
     // Special handling for Cisco Academy certificates
     if (cert.issuer?.toLowerCase().includes('cisco')) {
       const ciscoDescriptions = {
@@ -139,19 +139,19 @@ const Certificates = () => {
         'Python Essentials': 'Sertifikat Python Essentials dari Cisco Academy yang mencakup fundamental pemrograman Python, struktur data, algoritma, object-oriented programming, dan pengembangan aplikasi dengan Python.',
         'Security': 'Sertifikat keamanan dari Cisco Academy yang mengajarkan prinsip-prinsip security, threat analysis, vulnerability assessment, dan implementasi solusi keamanan enterprise.'
       };
-      
+
       // Find matching description based on title keywords
       for (const [keyword, description] of Object.entries(ciscoDescriptions)) {
         if (cert.title.toLowerCase().includes(keyword.toLowerCase())) {
           return baseDescription + (baseDescription ? ' ' : '') + description;
         }
       }
-      
+
       // Default Cisco description if no specific match
-      return baseDescription + (baseDescription ? ' ' : '') + 
+      return baseDescription + (baseDescription ? ' ' : '') +
         'Sertifikat profesional dari Cisco Networking Academy yang memberikan pemahaman mendalam tentang teknologi jaringan dan keamanan siber. Program ini dirancang dengan kurikulum industri terkini dan hands-on learning untuk mempersiapkan profesional IT yang kompeten.';
     }
-    
+
     // Enhanced descriptions for other categories
     const categoryDescriptions = {
       'Security': 'Sertifikat keamanan siber yang mencakup prinsip-prinsip keamanan informasi, analisis ancaman, vulnerability assessment, dan implementasi kontrol keamanan. Materi pembelajaran meliputi network security, ethical hacking, dan incident response.',
@@ -161,10 +161,10 @@ const Certificates = () => {
       'Backend': 'Sertifikat pengembangan backend yang mencakup arsitektur server, database design, API development, microservices, dan implementasi sistem backend yang robust dan scalable.',
       'Mobile': 'Sertifikat pengembangan mobile yang mencakup platform iOS/Android, cross-platform development, mobile UI/UX, dan deployment aplikasi mobile ke app store.'
     };
-    
-    const enhancedDesc = categoryDescriptions[cert.category as keyof typeof categoryDescriptions] || 
+
+    const enhancedDesc = categoryDescriptions[cert.category as keyof typeof categoryDescriptions] ||
       `Sertifikat profesional dalam bidang ${cert.category.toLowerCase()} yang menunjukkan penguasaan konsep dan praktik industri terkini dengan hands-on experience.`;
-    
+
     return baseDescription + (baseDescription ? ' ' : '') + enhancedDesc;
   };
 
@@ -175,19 +175,19 @@ const Certificates = () => {
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
             <Award className="h-5 w-5 text-primary" />
-            <span className="text-primary font-medium">Sertifikat & Kredensial</span>
+            <span className="text-primary font-medium">Certificates & Credentials</span>
           </div>
-          
+
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            Sertifikat 
-            <span className="cyber-text"> Profesional</span>
+            Certificates
+            <span className="cyber-text"> Professional</span>
           </h2>
-          
+
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            Koleksi sertifikat dan kredensial yang menunjukkan komitmen saya dalam pembelajaran berkelanjutan dan pengembangan keahlian teknologi.
+            A collection of certificates and credentials that demonstrate my commitment to continuous learning and technological skill development.
           </p>
-          
-          <Button 
+
+          <Button
             onClick={syncCertificates}
             disabled={syncing}
             className="cyber-glow"
@@ -213,64 +213,64 @@ const Certificates = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {certificates.map((cert) => (
               <Card key={cert.id} className="cyber-border group hover:shadow-lg transition-all duration-300">
-              <CardHeader className="pb-4">
-                <div className="flex items-start justify-between mb-2">
-                  <Badge className={getCategoryColor(cert.category)}>
-                    {cert.category}
-                  </Badge>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Calendar className="h-4 w-4 mr-1" />
-                    {formatDate(cert.date)}
-                  </div>
-                </div>
-                
-                <CardTitle className="text-xl group-hover:text-primary transition-colors line-clamp-2">
-                  {cert.title}
-                </CardTitle>
-                
-                <CardDescription className="text-base">
-                  <span className="font-medium text-foreground">{cert.issuer}</span>
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-4">
-                <p className="text-muted-foreground leading-relaxed line-clamp-3">
-                  {getEnhancedDescription(cert)}
-                </p>
-
-                {/* Skills */}
-                <div className="flex flex-wrap gap-2">
-                  {cert.skills.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-xs">
-                      {skill}
+                <CardHeader className="pb-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <Badge className={getCategoryColor(cert.category)}>
+                      {cert.category}
                     </Badge>
-                  ))}
-                </div>
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      <Calendar className="h-4 w-4 mr-1" />
+                      {formatDate(cert.date)}
+                    </div>
+                  </div>
 
-                {/* Actions */}
-                <div className="flex gap-3 pt-2">
-                  <Button 
-                    size="sm" 
-                    className="cyber-glow"
-                    onClick={() => setSelectedCertificate(cert)}
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    Lihat Sertifikat
-                  </Button>
-                  
-                  {cert.credential_url && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => window.open(cert.credential_url, '_blank')}
+                  <CardTitle className="text-xl group-hover:text-primary transition-colors line-clamp-2">
+                    {cert.title}
+                  </CardTitle>
+
+                  <CardDescription className="text-base">
+                    <span className="font-medium text-foreground">{cert.issuer}</span>
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="space-y-4">
+                  <p className="text-muted-foreground leading-relaxed line-clamp-3">
+                    {getEnhancedDescription(cert)}
+                  </p>
+
+                  {/* Skills */}
+                  <div className="flex flex-wrap gap-2">
+                    {cert.skills.map((skill) => (
+                      <Badge key={skill} variant="secondary" className="text-xs">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-3 pt-2">
+                    <Button
+                      size="sm"
+                      className="cyber-glow"
+                      onClick={() => setSelectedCertificate(cert)}
                     >
-                      <ExternalLink className="h-4 w-4 mr-2" />
-                      Kredensial
+                      <Eye className="h-4 w-4 mr-2" />
+                      Lihat Sertifikat
                     </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+
+                    {cert.credential_url && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.open(cert.credential_url, '_blank')}
+                      >
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Kredensial
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}
@@ -283,14 +283,14 @@ const Certificates = () => {
             </div>
             <div className="text-muted-foreground">Sertifikat Diperoleh</div>
           </div>
-          
+
           <div className="text-center p-6 rounded-lg bg-card border cyber-border">
             <div className="text-3xl font-bold text-secondary mb-2">
               {Array.from(new Set(certificates.map(c => c.category))).length}
             </div>
             <div className="text-muted-foreground">Kategori Keahlian</div>
           </div>
-          
+
           <div className="text-center p-6 rounded-lg bg-card border cyber-border">
             <div className="text-3xl font-bold text-accent mb-2">
               {Array.from(new Set(certificates.flatMap(c => c.skills))).length}+
@@ -317,7 +317,7 @@ const Certificates = () => {
               </div>
             </div>
           </DialogHeader>
-          
+
           <div className="space-y-6 mt-6">
             {/* Issuer */}
             <div>
@@ -352,8 +352,8 @@ const Certificates = () => {
               <div>
                 <h3 className="font-semibold text-lg mb-3">Preview Sertifikat</h3>
                 <div className="rounded-lg overflow-hidden border cyber-border bg-card/50">
-                  <img 
-                    src={selectedCertificate.image_url} 
+                  <img
+                    src={selectedCertificate.image_url}
                     alt={`Sertifikat ${selectedCertificate.title}`}
                     className="w-full h-auto object-contain"
                     onError={(e) => {
@@ -368,7 +368,7 @@ const Certificates = () => {
             {/* Actions */}
             <div className="flex gap-4 pt-4 border-t">
               {selectedCertificate?.credential_url && (
-                <Button 
+                <Button
                   className="cyber-glow flex-1"
                   onClick={() => window.open(selectedCertificate.credential_url, '_blank')}
                 >
@@ -376,9 +376,9 @@ const Certificates = () => {
                   Buka Kredensial Resmi
                 </Button>
               )}
-              
-              <Button 
-                variant="outline" 
+
+              <Button
+                variant="outline"
                 onClick={() => setSelectedCertificate(null)}
                 className="flex-1"
               >
